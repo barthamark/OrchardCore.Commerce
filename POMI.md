@@ -59,12 +59,14 @@ Generic fixes that should go upstream are made on their own branch cut from `ups
 | `checkout/free` decides on the server whether a cart may be checked out without payment, instead of trusting the `mustBeFree` query parameter | `fix/server-side-free-checkout-validation` | issue #766; no pull request yet | `4.0.1-pomi-mb.2` |
 | The core feature registers `IPromotionService`, so orders display and edit without the Promotion feature | `fix/promotion-service-without-promotion-feature` | no issue or pull request yet | `4.0.1-pomi-mb.3` |
 | The `mvc-title` tag helper gives its transient content item an ID, so content handlers that read its metadata (e.g. Autoroute) don't throw and log errors | `fix/mvc-title-content-item-id` | no issue or pull request yet | `4.0.1-pomi-mb.3` |
+| `ContentLocalizationProductService` returns one product per SKU even when the number of products found equals the number of SKUs asked for (a deleted SKU plus two localizations sharing a SKU broke the cart); `ShoppingCartSerializer.ParseCartAsync` drops lines whose product is missing (two commits) | `fix/localized-duplicate-sku` | no issue or pull request yet | `4.0.1-pomi-mb.4` |
 
 When upstream merges a fix, the cherry-picked commit becomes empty or conflicts at the next rebase; drop it.
 
 The version bump of a package set is its own commit on top ("Publish 4.0.1-pomi-mb.N"). Between rebases `pomi` is
 only fast-forwarded, so new commits are appended after the last publish commit even when they belong further down
-(since `mb.3`: commit 5 and the last two generic fixes come after the `mb.2` publish commit). The next rebase onto
+(since `mb.3`: commit 5 and the generic fixes after #766 come after the `mb.2` publish commit; since `mb.4`, the
+localized duplicate SKU fix comes after the `mb.3` publish commit). The next rebase onto
 upstream puts them back into the order above and folds the publish commits into one; the tags keep the exact source of
 every published set.
 
@@ -74,7 +76,8 @@ every published set.
 |---|---|---|
 | `4.0.1-pomi-mb.1` | `v4.0.1-pomi-mb.1` | Commits 1–4 on `upstream/main` `c5f071dc` |
 | `4.0.1-pomi-mb.2` | `v4.0.1-pomi-mb.2` | `mb.1` plus the `checkout/free` fix |
-| `4.0.1-pomi-mb.3` | `v4.0.1-pomi-mb.3` | Commits 1–5 and the three generic fixes above |
+| `4.0.1-pomi-mb.3` | `v4.0.1-pomi-mb.3` | Commits 1–5 and the first three generic fixes above |
+| `4.0.1-pomi-mb.4` | `v4.0.1-pomi-mb.4` | `mb.3` plus the localized duplicate SKU fix |
 
 ## Build and test
 
