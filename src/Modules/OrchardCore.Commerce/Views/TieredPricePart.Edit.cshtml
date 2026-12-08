@@ -3,7 +3,7 @@
 <h3>@T["Price tiers"]</h3>
 
 <section id="price-tiers">
-    <input type="hidden" name="@Html.NameFor(m => m.TieredValuesSerialized)" v-model="tieredValuesSerialized" />
+    <input type="hidden" name="@Html.NameFor(m => m.TieredValuesSerialized)" :value="tieredValuesSerialized" />
 
     <div class="mb-3" asp-validation-class-for="DefaultPrice">
         <label asp-for="DefaultPrice">@T["Default Price"] </label>
@@ -39,12 +39,13 @@
     <span asp-validation-for="TieredValuesSerialized"></span>
 </section>
 
-<script at="Foot" depends-on="vuejs:2">
-    let app = new Vue({
-        el: "#price-tiers",
-        data: {
-            tiers: @(!string.IsNullOrEmpty(Model.TieredValuesSerialized) ? Html.Raw(Model.TieredValuesSerialized) : "[]"),
-            currency: "@Model.Currency",
+<script at="Foot" depends-on="vuejs:3">
+    let app = Vue.createApp({
+        data() {
+            return {
+                tiers: @(!string.IsNullOrEmpty(Model.TieredValuesSerialized) ? Html.Raw(Model.TieredValuesSerialized) : "[]"),
+                currency: "@Model.Currency",
+            };
         },
         computed: {
             tieredValuesSerialized() {
@@ -68,6 +69,6 @@
                 this.sort();
             }
         },
-    });
+    }).mount("#price-tiers");
 </script>
 

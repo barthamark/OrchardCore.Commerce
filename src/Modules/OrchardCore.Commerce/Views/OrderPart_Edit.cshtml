@@ -170,7 +170,7 @@
 </div>
 
 <script asp-name="@ResourceNames.ToggleSecondAddress" at="Foot"></script>
-<script at="Foot" depends-on="vuejs:2">
+<script at="Foot" depends-on="vuejs:3">
     const vueQuery = '#orderPart__products';
 
     let lineItems = @Json.Serialize(Model.LineItems);
@@ -178,11 +178,12 @@
         item.productUrl = '/Admin/Contents/ContentItems/' + item.productRouteValues.ContentItemId + '/Edit';
     })
 
-    let products = new Vue({
-        el: vueQuery,
-        data: {
-            availableCurrencyCodes: JSON.parse('@Html.Raw(serializedAvailableCurrencyCodes)'),
-            lineItems: lineItems,
+    let products = Vue.createApp({
+        data() {
+            return {
+                availableCurrencyCodes: JSON.parse('@Html.Raw(serializedAvailableCurrencyCodes)'),
+                lineItems: lineItems,
+            };
         },
         computed: {
             calculatedTotal() {
@@ -194,7 +195,7 @@
                 return this.availableCurrencyCodes[this.lineItems[0]?.unitPriceCurrencyIsoCode];
             }
         },
-    });
+    }).mount(vueQuery);
 
     document.getElementById('addButton').addEventListener('click', function (event) {
         event.preventDefault();
