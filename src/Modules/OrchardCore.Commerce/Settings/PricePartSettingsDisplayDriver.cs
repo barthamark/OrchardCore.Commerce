@@ -41,12 +41,14 @@ public class PricePartSettingsDisplayDriver : ContentTypePartDefinitionDisplayDr
                     new(CurrencySelectionMode.SpecificCurrency.ToString(), T["Specific Currency"]),
                 ];
                 viewModel.SpecificCurrencyIsoCode = settings.SpecificCurrencyIsoCode;
+#pragma warning disable OCLOC104 // The English currency names come from the currency data, not from code.
                 viewModel.Currencies = _moneyService.Currencies
                     .Where(currency => !string.IsNullOrEmpty(currency.EnglishName))
                     .OrderBy(currency => currency.CurrencyIsoCode)
                     .Select(currency => new SelectListItem(
                         currency.CurrencyIsoCode,
                         $"{currency.CurrencyIsoCode} {currency.Symbol} - {T[currency.EnglishName]}"));
+#pragma warning restore OCLOC104
             }))
             .PlaceInContent();
     }

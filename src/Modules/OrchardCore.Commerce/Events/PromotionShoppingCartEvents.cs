@@ -59,7 +59,10 @@ public class PromotionShoppingCartEvents : ShoppingCartEventsBase
             ? newHeaders.FindIndex(header => header.Name == _priceDisplayNameOptions.NetPrice)
             : newHeaders.FindIndex(header => header.Name == _priceDisplayNameOptions.Price || header.Name == _priceDisplayNameOptions.GrossPrice);
 
+        // The header name is configured in HeadersDisplayNamesOptions, so it is not a compile-time constant.
+#pragma warning disable OCLOC104
         newHeaders.Insert(insertIndex, H[_priceDisplayNameOptions.OldPrice]);
+#pragma warning restore OCLOC104
 
         foreach (var (price, index) in lines.Select((item, index) => (item.UnitPrice, index)))
         {

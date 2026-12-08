@@ -63,6 +63,8 @@ public class TaxShoppingCartEvents : ShoppingCartEventsBase
             line.UnitPrice = price;
         }
 
+        // The header names are configured in HeadersDisplayNamesOptions, so they are not a compile-time constant.
+#pragma warning disable OCLOC104
         var newHeaders = headers
             .Select(header => header.Name == _options.Price ? H[_options.GrossPrice] : header)
             .ToList();
@@ -74,6 +76,7 @@ public class TaxShoppingCartEvents : ShoppingCartEventsBase
             var grossIndex = newHeaders.FindIndex(header => header.Name == _options.GrossPrice);
             newHeaders.Insert(grossIndex, H[_options.NetPrice]);
         }
+#pragma warning restore OCLOC104
 
         return (newHeaders, lines);
     }

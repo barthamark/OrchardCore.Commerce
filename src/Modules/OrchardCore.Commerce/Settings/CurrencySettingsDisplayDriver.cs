@@ -52,12 +52,14 @@ public class CurrencySettingsDisplayDriver : SiteDisplayDriver<CurrencySettings>
         {
             model.DefaultCurrency = section.DefaultCurrency ?? _moneyService.DefaultCurrency.CurrencyIsoCode;
             model.CurrentDisplayCurrency = section.CurrentDisplayCurrency ?? _moneyService.DefaultCurrency.CurrencyIsoCode;
+#pragma warning disable OCLOC104 // The English currency names come from the currency data, not from code.
             model.Currencies = _moneyService.Currencies
                 .OrderBy(currency => currency.CurrencyIsoCode)
                 .Select(currency => new SelectListItem(
                     currency.CurrencyIsoCode,
                     $"{currency.CurrencyIsoCode} {currency.Symbol} - " +
                     (string.IsNullOrEmpty(currency.EnglishName) ? T["Unspecified"] : T[currency.EnglishName])));
+#pragma warning restore OCLOC104
         }).Location("Content:5")
         .OnGroup(SettingsGroupId);
     }

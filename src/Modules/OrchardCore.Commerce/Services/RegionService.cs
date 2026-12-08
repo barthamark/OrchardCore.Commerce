@@ -20,8 +20,10 @@ public class RegionService : IRegionService
         T = stringLocalizer;
     }
 
+#pragma warning disable OCLOC104 // The English region names come from the region data, not from code.
     public IEnumerable<Region> GetAllRegions() =>
         Regions.All.Select(region => region with { DisplayName = T[region.EnglishName] });
+#pragma warning restore OCLOC104
 
     public async Task<IEnumerable<Region>> GetAvailableRegionsAsync()
     {

@@ -28,6 +28,7 @@ public static class MoneyServiceExtensions
             _ => throw new ArgumentOutOfRangeException(nameof(mode)),
         };
 
+#pragma warning disable OCLOC104 // The English currency names come from the currency data, not from code.
         var items = currencies
             .Where(currency => !string.IsNullOrEmpty(currency.EnglishName))
             .OrderBy(currency => currency.CurrencyIsoCode)
@@ -37,6 +38,7 @@ public static class MoneyServiceExtensions
                     : $"{currency.CurrencyIsoCode} {currency.Symbol} - {localizer[currency.EnglishName]}",
                 currency.CurrencyIsoCode))
             .ToList();
+#pragma warning restore OCLOC104
 
         return new(
             items,

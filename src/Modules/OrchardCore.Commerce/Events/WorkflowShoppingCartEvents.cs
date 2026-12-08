@@ -4,6 +4,7 @@ using OrchardCore.Commerce.Abstractions.Models;
 using OrchardCore.Commerce.Abstractions.ViewModels;
 using OrchardCore.Commerce.Activities;
 using OrchardCore.Commerce.Models;
+using OrchardCore.Localization;
 using OrchardCore.Workflows.Models;
 using OrchardCore.Workflows.Services;
 using System.Collections.Generic;
@@ -119,6 +120,8 @@ public class WorkflowShoppingCartEvents : IShoppingCartEvents
         return node.ToObject<T>(JOptions.Default);
     }
 
+    // Forwards the texts that the workflow returns; they are entered in the workflow editor, not in code.
+    [SkipLocalizationExtraction]
     private SerializableLocalizedHtmlString Localize(string text)
     {
         var localized = H[text];
