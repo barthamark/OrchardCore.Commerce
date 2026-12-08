@@ -29,18 +29,17 @@ public class ContentLocalizationProductService : ProductService
 
     public override async Task<IEnumerable<ProductPart>> GetProductsAsync(IEnumerable<string> skus)
     {
-        var skuList = skus.AsList();
-        var products = (await base.GetProductsAsync(skuList)).AsList();
+        var products = (await GetProductsOfAllCulturesAsync(skus)).AsList();
 
-        // Shortcut if there are no duplicate localized products.
-        if (skuList.Count == products.Count ||
-            !(await _siteService.GetSiteSettingsAsync()).TryGet<LocalizationSettings>(out var localizationSettings))
-        {
-            return products;
-        }
+        // Shortcut if there are no duplicate localized products, i.e. no two products share a SKU. Comparing with the
+        // number of requested SKUs is not enough: the request may contain SKUs that have no product (e.g. deleted ones)
+        // or variant SKUs of the same product, so the counts may match even when localizations share a SKU.
+        if (products.Select(part => part.Sku).Distinct().Count() == products.Count) return products;
 
         var result = new List<ProductPart>();
-        var priority = GetPrioritySupportedCultures(localizationSettings);
+        var priority = (await _siteService.GetSiteSettingsAsync()).TryGet<LocalizationSettings>(out var localizationSettings)
+            ? GetPrioritySupportedCultures(localizationSettings)
+            : [];
 
         foreach (var group in products.GroupBy(part => part.Sku))
         {
@@ -59,6 +58,12 @@ public class ContentLocalizationProductService : ProductService
 
         return result;
     }
+
+    /// <summary>
+    /// Returns the products with the given SKUs in every culture, i.e. all localizations of a product.
+    /// </summary>
+    protected virtual Task<IEnumerable<ProductPart>> GetProductsOfAllCulturesAsync(IEnumerable<string> skus) =>
+        base.GetProductsAsync(skus);
 
     /// <summary>
     /// Returns a list of available cultures in order of ascending priority. This means the highest priority culture is
