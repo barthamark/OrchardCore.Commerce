@@ -1,4 +1,5 @@
 using Lombiq.HelpfulLibraries.OrchardCore.Users;
+using OrchardCore.Localization;
 using OrchardCore.Security.Permissions;
 using System.Collections.Generic;
 
@@ -7,11 +8,13 @@ namespace OrchardCore.Commerce.Endpoints.Permissions;
 public class ApiPermissions : AdminPermissionBase
 {
     public static readonly Permission CommerceApi =
-        new(nameof(CommerceApi), "Access Commerce APIs");
+        new(nameof(CommerceApi), LocalizationSource.Create<ApiPermissions>("Access Commerce APIs"));
     public static readonly Permission CommerceShoppingCartApi =
-        new(nameof(CommerceShoppingCartApi), "Access Commerce Shopping Cart APIs");
+        new(
+            nameof(CommerceShoppingCartApi),
+            LocalizationSource.Create<ApiPermissions>("Access Commerce Shopping Cart APIs"));
     public static readonly Permission CommerceOrderApi =
-        new(nameof(CommerceOrderApi), "Access Commerce Order APIs");
+        new(nameof(CommerceOrderApi), LocalizationSource.Create<ApiPermissions>("Access Commerce Order APIs"));
 
     private static readonly IReadOnlyList<Permission> _adminPermissions =
     [
