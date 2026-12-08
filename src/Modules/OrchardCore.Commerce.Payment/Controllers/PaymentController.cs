@@ -174,6 +174,8 @@ public class PaymentController : PaymentBaseController
             return BadRequest(ModelState);
         }
 
+        // The mustBeFree parameter is only a request: PaymentService ignores mustBeFree=false unless the site requires
+        // no payment for this checkout, so a non-free cart can't be turned into an order by changing the URL.
         var result = await _paymentService.CheckoutWithoutPaymentAsync(shoppingCartId, mustBeFree);
         return await ProduceActionResultAsync(result);
     }
