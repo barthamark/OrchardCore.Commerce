@@ -259,6 +259,10 @@ public class PaymentService : IPaymentService
 
     public async Task<PaymentOperationStatusViewModel> CheckoutWithoutPaymentAsync(string? shoppingCartId, bool mustBeFree = true)
     {
+        // The value of mustBeFree may come from the client (e.g. a query string parameter), so skipping the free-order
+        // check is only allowed if the site itself says that no payment is necessary for this checkout.
+        mustBeFree = mustBeFree || !await IsPaymentUnnecessaryAsync(shoppingCartId);
+
         if (await CreatePendingOrderFromShoppingCartAsync(shoppingCartId, mustBeFree) is { } order)
         {
             try
@@ -333,6 +337,22 @@ public class PaymentService : IPaymentService
             ShowMessage = H["The payment has failed, please try again."],
             Content = order,
         };
+    }
+
+    /// <summary>
+    /// Returns <see langword="true"/> if <see cref="ICheckoutAddressService"/> says that the checkout of this shopping
+    /// cart doesn't involve payment (see <see cref="CheckoutViewModel.ShouldIgnoreAddress"/>). The view model passed to
+    /// it doesn't contain payment provider data, because creating that may have side effects with some providers.
+    /// </summary>
+    private async Task<bool> IsPaymentUnnecessaryAsync(string? shoppingCartId)
+    {
+        var orderPart = new OrderPart();
+        var cart = await _shoppingCartHelpers.CreateShoppingCartViewModelAsync(shoppingCartId, orderPart);
+        if (cart?.Totals is not { Count: 1 } totals) return false;
+
+        var total = totals[0];
+        var checkoutViewModel = new CheckoutViewModel(orderPart, total, total) { ShoppingCartId = shoppingCartId };
+        return await _checkoutAddressService.ShouldIgnoreAddressAsync(checkoutViewModel);
     }
 
     private async Task<bool> HandleErrorsAsync(IList<string> errors, bool notifyOnError, bool throwOnError)

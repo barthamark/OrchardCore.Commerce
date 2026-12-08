@@ -4,6 +4,7 @@ using OrchardCore.Commerce.Abstractions.Exceptions;
 using OrchardCore.Commerce.Abstractions.Models;
 using OrchardCore.Commerce.Abstractions.ViewModels;
 using OrchardCore.Commerce.MoneyDataType;
+using OrchardCore.Commerce.Payment.Services;
 using OrchardCore.Commerce.Payment.ViewModels;
 using OrchardCore.ContentManagement;
 using OrchardCore.DisplayManagement.ModelBinding;
@@ -85,8 +86,14 @@ public interface IPaymentService
     Task<PaymentOperationStatusViewModel> CallBackAsync(string paymentProviderName, string? orderId, string? shoppingCartId);
 
     /// <summary>
-    /// Free checkout.
+    /// Creates an order from the shopping cart without payment and sets it to <see cref="OrderStatuses.Ordered"/>.
     /// </summary>
+    /// <param name="mustBeFree">
+    /// If <see langword="true"/>, the order totals must be zero, otherwise no order is created. If <see
+    /// langword="false"/>, the totals are not checked, but only if <see cref="ICheckoutAddressService"/> indicates
+    /// that the checkout requires no payment; otherwise this is treated as <see langword="true"/>, because the value
+    /// may come from the client.
+    /// </param>
     Task<PaymentOperationStatusViewModel> CheckoutWithoutPaymentAsync(string? shoppingCartId, bool mustBeFree = true);
 
     /// <summary>
