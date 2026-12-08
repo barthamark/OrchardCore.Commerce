@@ -40,8 +40,12 @@ public class ShoppingCartSerializer : IShoppingCartSerializer
         var products = await GetProductsAsync(cart.Lines.Select(line => line.ProductSku));
         var types = await ExtractTypeDefinitionsAsync(products.Values);
 
+        // Lines whose product doesn't exist (any more) are dropped, like in DeserializeAndVerifyAsync.
         return new ShoppingCart(cart.Lines
-            .Where(updateModel => updateModel.Quantity > 0)
+            .Where(updateModel =>
+                updateModel.Quantity > 0 &&
+                updateModel.ProductSku is { } sku &&
+                products.ContainsKey(sku))
             .Select(updateModel => new ShoppingCartItem(
                 updateModel.Quantity,
                 updateModel.ProductSku,
