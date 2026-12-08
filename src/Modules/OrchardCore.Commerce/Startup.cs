@@ -161,6 +161,10 @@ public class Startup : StartupBase
         services.AddScoped<IAddressFormatterProvider, AddressFormatterProvider>();
         services.AddScoped<IOrderLineItemService, OrderLineItemService>();
 
+        // Promotions: the order line items use IPromotionService even if the Promotion feature is disabled; without
+        // that feature there are no IPromotionProvider implementations, so the service doesn't change anything.
+        services.AddScoped<IPromotionService, PromotionService>();
+
         services.AddScoped<IContentTypeDefinitionDisplayDriver, OrderContentTypeDefinitionDisplayDriver>();
 
         // Region
@@ -328,7 +332,6 @@ public class PromotionStartup : StartupBase
 {
     public override void ConfigureServices(IServiceCollection services)
     {
-        services.AddScoped<IPromotionService, PromotionService>();
         services.AddScoped<IOrderEvents, PromotionOrderEvents>();
         services.AddScoped<IShoppingCartEvents, PromotionShoppingCartEvents>();
 
