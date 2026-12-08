@@ -32,7 +32,7 @@ In this order, one commit per topic:
      `Refit.HttpClientFactory.Reflection` (where `AddRefitClient` lives in Refit 17) directly; upstream gets both
      through `Lombiq.HelpfulLibraries.Refit` 13.
    - `Directory.Build.props`: `RunAnalyzersDuringBuild` on (the Lombiq analyzers run in every `dotnet build`) and
-     `Version` `4.0.1-pomi-mb.1`.
+     `Version` `4.0.1-pomi-mb.N` (raised by the "Publish" commit at the top of the stack, see below).
    - `OrchardCore.Commerce.Pomi.slnf`: the `src` libraries and modules and `test/OrchardCore.Commerce.Tests`. The
      sample host and the UI test projects are left out (the sample host is built and run on its own, see below).
    - This file.
@@ -43,9 +43,28 @@ In this order, one commit per topic:
    keys (`OCLOC104`). The helpers that only forward keys are marked `[SkipLocalizationExtraction]`; the calls whose
    keys come from data (currency and region names, the configurable cart header names) disable the rule locally,
    with a comment saying where the keys come from.
+4. **Orchard Core 4: YesSql 6** (same): the two calls to Lombiq.HelpfulLibraries' YesSql helpers (`ListReadOnlyAsync`
+   in SKU validation, `PaginateAsync` in the product list) call YesSql's own `ListAsync`, because the helpers fail at
+   runtime with YesSql 6.
 
 Generic fixes that should go upstream are made on their own branch cut from `upstream/main` and cherry-picked onto
-`pomi` after the stack.
+`pomi` after the stack:
+
+| Fix | Topic branch (in this fork) | Upstream | On `pomi` since |
+|---|---|---|---|
+| `checkout/free` decides on the server whether a cart may be checked out without payment, instead of trusting the `mustBeFree` query parameter | `fix/server-side-free-checkout-validation` | issue #766; no pull request yet | `4.0.1-pomi-mb.2` |
+
+When upstream merges a fix, the cherry-picked commit becomes empty or conflicts at the next rebase; drop it.
+
+The version bump of a package set is its own commit on top ("Publish 4.0.1-pomi-mb.N"); at the next rebase it may be
+squashed into commit 1.
+
+## Published package sets
+
+| Version | Tag | Contents |
+|---|---|---|
+| `4.0.1-pomi-mb.1` | `v4.0.1-pomi-mb.1` | Commits 1–4 on `upstream/main` `c5f071dc` |
+| `4.0.1-pomi-mb.2` | `v4.0.1-pomi-mb.2` | `mb.1` plus the `checkout/free` fix |
 
 ## Build and test
 

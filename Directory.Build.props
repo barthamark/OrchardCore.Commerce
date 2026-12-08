@@ -2,7 +2,7 @@
   <!-- Pomi: run the analyzers during every build and stamp the Pomi package version. See POMI.md. -->
   <PropertyGroup>
     <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
-    <Version>4.0.1-pomi-mb.1</Version>
+    <Version>4.0.1-pomi-mb.2</Version>
   </PropertyGroup>
 
   <ItemGroup>
