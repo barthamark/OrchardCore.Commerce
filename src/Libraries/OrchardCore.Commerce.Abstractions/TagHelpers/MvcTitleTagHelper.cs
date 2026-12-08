@@ -29,7 +29,14 @@ public class MvcTitleTagHelper : TagHelper
         var stringBuilder = new StringBuilder();
         await using (var writer = new StringWriter(stringBuilder)) Text.WriteTo(writer, NullHtmlEncoder.Default);
 
-        var header = new ContentItem { ContentType = MvcTitle, DisplayText = stringBuilder.ToString() };
+        // The item is never stored, but content handlers expect every content item to have an ID (e.g. the Autoroute
+        // handler throws when the item's metadata is requested), so it gets a new one.
+        var header = new ContentItem
+        {
+            ContentItemId = IdGenerator.GenerateId(),
+            ContentType = MvcTitle,
+            DisplayText = stringBuilder.ToString(),
+        };
         var shape = await _contentItemDisplayManager.BuildDisplayAsync(header, updater: null);
         var content = await _displayHelper.ShapeExecuteAsync(shape);
 
