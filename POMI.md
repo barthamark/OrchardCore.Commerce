@@ -46,6 +46,10 @@ In this order, one commit per topic:
 4. **Orchard Core 4: YesSql 6** (same): the two calls to Lombiq.HelpfulLibraries' YesSql helpers (`ListReadOnlyAsync`
    in SKU validation, `PaginateAsync` in the product list) call YesSql's own `ListAsync`, because the helpers fail at
    runtime with YesSql 6.
+5. **Orchard Core 4: Vue 3** (same; could go upstream even now, because Orchard Core 3.0.1 ships Vue 3 next to Vue 2):
+   the order line-item editor (`OrderPart_Edit`), the price tier editor (`TieredPricePart.Edit`) and the tax rate
+   editor (`TaxRateSettings_Edit`, `tax-rate-editor.js`) depended on `vuejs:2` and `new Vue`. Orchard Core 4 ships
+   only Vue 3, so those admin pages returned 500. They now use `vuejs:3` and `Vue.createApp(...).mount(...)`.
 
 Generic fixes that should go upstream are made on their own branch cut from `upstream/main` and cherry-picked onto
 `pomi` after the stack:
@@ -53,11 +57,16 @@ Generic fixes that should go upstream are made on their own branch cut from `ups
 | Fix | Topic branch (in this fork) | Upstream | On `pomi` since |
 |---|---|---|---|
 | `checkout/free` decides on the server whether a cart may be checked out without payment, instead of trusting the `mustBeFree` query parameter | `fix/server-side-free-checkout-validation` | issue #766; no pull request yet | `4.0.1-pomi-mb.2` |
+| The core feature registers `IPromotionService`, so orders display and edit without the Promotion feature | `fix/promotion-service-without-promotion-feature` | no issue or pull request yet | `4.0.1-pomi-mb.3` |
+| The `mvc-title` tag helper gives its transient content item an ID, so content handlers that read its metadata (e.g. Autoroute) don't throw and log errors | `fix/mvc-title-content-item-id` | no issue or pull request yet | `4.0.1-pomi-mb.3` |
 
 When upstream merges a fix, the cherry-picked commit becomes empty or conflicts at the next rebase; drop it.
 
-The version bump of a package set is its own commit on top ("Publish 4.0.1-pomi-mb.N"); at the next rebase it may be
-squashed into commit 1.
+The version bump of a package set is its own commit on top ("Publish 4.0.1-pomi-mb.N"). Between rebases `pomi` is
+only fast-forwarded, so new commits are appended after the last publish commit even when they belong further down
+(since `mb.3`: commit 5 and the last two generic fixes come after the `mb.2` publish commit). The next rebase onto
+upstream puts them back into the order above and folds the publish commits into one; the tags keep the exact source of
+every published set.
 
 ## Published package sets
 
@@ -65,6 +74,7 @@ squashed into commit 1.
 |---|---|---|
 | `4.0.1-pomi-mb.1` | `v4.0.1-pomi-mb.1` | Commits 1–4 on `upstream/main` `c5f071dc` |
 | `4.0.1-pomi-mb.2` | `v4.0.1-pomi-mb.2` | `mb.1` plus the `checkout/free` fix |
+| `4.0.1-pomi-mb.3` | `v4.0.1-pomi-mb.3` | Commits 1–5 and the three generic fixes above |
 
 ## Build and test
 
