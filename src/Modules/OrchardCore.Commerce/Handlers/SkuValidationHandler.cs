@@ -65,11 +65,16 @@ public class SkuValidationHandler : ContentPartHandler<ProductPart>
             return;
         }
 
-        var alreadyExisting = await _session
-            .Query<ContentItem, ProductPartIndex>(index =>
-                index.Sku == part.Sku &&
-                index.ContentItemId != part.ContentItem.ContentItemId)
-            .ListReadOnlyAsync();
+        // YesSql's own ListAsync instead of Lombiq.HelpfulLibraries' ListReadOnlyAsync, which is compiled against an
+        // older YesSql and fails on Orchard Core 4 (YesSql 6) with a MissingMethodException.
+        IReadOnlyList<ContentItem> alreadyExisting =
+        [
+            .. await _session
+                .Query<ContentItem, ProductPartIndex>(index =>
+                    index.Sku == part.Sku &&
+                    index.ContentItemId != part.ContentItem.ContentItemId)
+                .ListAsync(),
+        ];
 
         var resolvers = _duplicateSkuResolvers.AsList();
         for (var i = 0; i < resolvers.Count && alreadyExisting.Count > 0; i++)

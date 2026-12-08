@@ -60,7 +60,13 @@ public class ProductListService : IProductListService
         }
 
         var totalItemCount = await query.CountAsync();
-        var contentItems = await query.PaginateAsync(filterParameters.Pager.Page - 1, filterParameters.Pager.PageSize);
+        // YesSql's own paging instead of Lombiq.HelpfulLibraries' PaginateAsync, which is compiled against an older
+        // YesSql and fails on Orchard Core 4 (YesSql 6) with a MissingMethodException.
+        var pageIndex = filterParameters.Pager.Page - 1;
+        var pageSize = filterParameters.Pager.PageSize;
+        var contentItems = pageIndex == 0 && pageSize == int.MaxValue
+            ? await query.ListAsync()
+            : await query.Skip(pageIndex * pageSize).Take(pageSize).ListAsync();
 
         return new ProductList
         {
