@@ -1,8 +1,9 @@
 <Project>
-  <!-- Uncomment this to run .NET static code analyzers during rebuilds. -->
-  <!--<PropertyGroup>
+  <!-- Pomi: run the analyzers during every build and stamp the Pomi package version. See POMI.md. -->
+  <PropertyGroup>
     <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
-  </PropertyGroup>-->
+    <Version>4.0.1-pomi-mb.1</Version>
+  </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Condition="!Exists($(LombiqAnalyzersPath))" Include="Lombiq.Analyzers.OrchardCore">

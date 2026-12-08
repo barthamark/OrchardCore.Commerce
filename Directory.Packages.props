@@ -5,7 +5,16 @@
     <!-- The Orchard Core version should always be x.y.0 of the latest minor version for maximum compatibility when
          distributed as NuGet packages. On the other hand, the consuming projects (including OrchardCore.Commerce.Web)
          should use Orchard Core references for the latest patch version to pull all versions up in the final app. -->
-    <OrchardCoreVersion>3.0.1</OrchardCoreVersion>
+    <!-- Pomi: built against Márk Bartha's Orchard Core 4 preview build (nuget.markbartha.com). See POMI.md. -->
+    <OrchardCoreVersion>4.0.0-pomi-mb.1</OrchardCoreVersion>
+    <!-- Pomi: everything uses the Lombiq.HelpfulLibraries version of the consuming host (the OSOE-925 builds, which
+         work with Orchard Core 4), so the packages don't force a different one. The sample host uses the
+         Lombiq.Tests.UI build that depends on exactly that version. Only the UI test project keeps upstream's
+         versions: its code needs Lombiq.Tests.UI 16, so it is not part of the Pomi build (see POMI.md). -->
+    <LombiqHelpfulLibrariesVersion>12.6.1-alpha.10.osoe-925</LombiqHelpfulLibrariesVersion>
+    <LombiqTestsUIVersion>14.2.2-alpha.19.osoe-925</LombiqTestsUIVersion>
+    <LombiqHelpfulLibrariesVersion Condition="'$(MSBuildProjectName)' == 'OrchardCore.Commerce.Tests.UI'">13.1.1-alpha.0.nest-683</LombiqHelpfulLibrariesVersion>
+    <LombiqTestsUIVersion Condition="'$(MSBuildProjectName)' == 'OrchardCore.Commerce.Tests.UI'">16.0.1-alpha.5.osoe-1168</LombiqTestsUIVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AngleSharp" Version="1.10.5" />
@@ -13,15 +22,15 @@
     <PackageVersion Include="GraphQL.SystemTextJson" Version="8.8.5" />
     <PackageVersion Include="HtmlSanitizer" Version="9.2.1039" />
     <PackageVersion Include="Lombiq.Analyzers.OrchardCore" Version="7.0.0" />
-    <PackageVersion Include="Lombiq.HelpfulLibraries.OrchardCore" Version="13.1.1-alpha.0.nest-683" />
-    <PackageVersion Include="Lombiq.HelpfulLibraries.AspNetCore" Version="13.1.1-alpha.0.nest-683" />
-    <PackageVersion Include="Lombiq.HelpfulLibraries.Common" Version="13.1.1-alpha.0.nest-683" />
-    <PackageVersion Include="Lombiq.HelpfulLibraries.Refit" Version="13.1.1-alpha.0.nest-683" />
+    <PackageVersion Include="Lombiq.HelpfulLibraries.OrchardCore" Version="$(LombiqHelpfulLibrariesVersion)" />
+    <PackageVersion Include="Lombiq.HelpfulLibraries.AspNetCore" Version="$(LombiqHelpfulLibrariesVersion)" />
+    <PackageVersion Include="Lombiq.HelpfulLibraries.Common" Version="$(LombiqHelpfulLibrariesVersion)" />
+    <PackageVersion Include="Lombiq.HelpfulLibraries.Refit" Version="$(LombiqHelpfulLibrariesVersion)" />
     <PackageVersion Include="Lombiq.Tests" Version="6.0.1" />
-    <PackageVersion Include="Lombiq.Tests.UI" Version="16.0.1-alpha.5.osoe-1168" />
-    <PackageVersion Include="Lombiq.Tests.UI.AdminTheme" Version="16.0.1-alpha.5.osoe-1168" />
-    <PackageVersion Include="Lombiq.Tests.UI.AppExtensions" Version="16.0.1-alpha.5.osoe-1168" />
-    <PackageVersion Include="Lombiq.Tests.UI.Shortcuts" Version="16.0.1-alpha.5.osoe-1168" />
+    <PackageVersion Include="Lombiq.Tests.UI" Version="$(LombiqTestsUIVersion)" />
+    <PackageVersion Include="Lombiq.Tests.UI.AdminTheme" Version="$(LombiqTestsUIVersion)" />
+    <PackageVersion Include="Lombiq.Tests.UI.AppExtensions" Version="$(LombiqTestsUIVersion)" />
+    <PackageVersion Include="Lombiq.Tests.UI.Shortcuts" Version="$(LombiqTestsUIVersion)" />
     <PackageVersion Include="Microsoft.Identity.Web" Version="4.18.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.GitHubActionsReport" Version="2.5.3" />
@@ -49,6 +58,11 @@
     <PackageVersion Include="OrchardCore.Title" Version="$(OrchardCoreVersion)" />
     <PackageVersion Include="OrchardCore.Workflows.Abstractions" Version="$(OrchardCoreVersion)" />
     <PackageVersion Include="Refit.Reflection" Version="17.0.0" />
+    <!-- Pomi: Lombiq.HelpfulLibraries.Refit 12.x brings Refit.HttpClientFactory 11.x, which doesn't match Refit 17 above
+         (MissingMethodException for AddRefitClient at runtime). Upstream gets these two through
+         Lombiq.HelpfulLibraries.Refit 13; here the Exactly module references the reflection package directly. -->
+    <PackageVersion Include="Refit.HttpClientFactory" Version="17.0.0" />
+    <PackageVersion Include="Refit.HttpClientFactory.Reflection" Version="17.0.0" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="Stripe.net" Version="51.2.0" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />

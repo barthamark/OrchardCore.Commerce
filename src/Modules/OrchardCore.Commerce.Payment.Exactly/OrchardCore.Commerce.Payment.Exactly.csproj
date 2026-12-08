@@ -31,6 +31,8 @@
         <PackageReference Include="OrchardCore.Module.Targets" />
         <PackageReference Include="OrchardCore.Settings" />
         <PackageReference Include="Refit.Reflection" />
+        <!-- Pomi: AddRefitClient comes from here in Refit 17; upstream gets it through Lombiq.HelpfulLibraries.Refit 13. -->
+        <PackageReference Include="Refit.HttpClientFactory.Reflection" />
     </ItemGroup>
 
     <ItemGroup>

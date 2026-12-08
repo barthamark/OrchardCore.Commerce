@@ -1,0 +1,19 @@
+{
+  "solution": {
+    "path": "OrchardCore.Commerce.slnx",
+    "projects": [
+      "src/Libraries/OrchardCore.Commerce.Abstractions/OrchardCore.Commerce.Abstractions.csproj",
+      "src/Libraries/OrchardCore.Commerce.AddressDataType/OrchardCore.Commerce.AddressDataType.csproj",
+      "src/Libraries/OrchardCore.Commerce.MoneyDataType/OrchardCore.Commerce.MoneyDataType.csproj",
+      "src/Modules/OrchardCore.Commerce.ContentFields/OrchardCore.Commerce.ContentFields.csproj",
+      "src/Modules/OrchardCore.Commerce.Inventory/OrchardCore.Commerce.Inventory.csproj",
+      "src/Modules/OrchardCore.Commerce.Payment.Exactly/OrchardCore.Commerce.Payment.Exactly.csproj",
+      "src/Modules/OrchardCore.Commerce.Payment.Stripe/OrchardCore.Commerce.Payment.Stripe.csproj",
+      "src/Modules/OrchardCore.Commerce.Payment/OrchardCore.Commerce.Payment.csproj",
+      "src/Modules/OrchardCore.Commerce.Promotion/OrchardCore.Commerce.Promotion.csproj",
+      "src/Modules/OrchardCore.Commerce.Tax/OrchardCore.Commerce.Tax.csproj",
+      "src/Modules/OrchardCore.Commerce/OrchardCore.Commerce.csproj",
+      "test/OrchardCore.Commerce.Tests/OrchardCore.Commerce.Tests.csproj"
+    ]
+  }
+}

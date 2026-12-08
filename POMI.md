@@ -1,0 +1,97 @@
+# The `pomi` branch
+
+This fork builds OrchardCore.Commerce (OCC) against the Pomi build of Orchard Core 4 (`4.0.0-pomi-mb.N`, published on
+`https://nuget.markbartha.com/v3/index.json`), while upstream still targets Orchard Core 3.0.1.
+
+- `main` mirrors `upstream/main` and is only ever fast-forwarded.
+- `pomi` is `upstream/main` plus the small patch stack below. It is rebased onto newer upstream commits, so it is
+  force-pushed; every published package set has a tag `v4.0.1-pomi-mb.N` that keeps its exact source.
+- Packages keep their upstream IDs (`OrchardCore.Commerce`, `OrchardCore.Commerce.Abstractions`, …) and get the
+  version `4.0.1-pomi-mb.N`.
+
+## Patch stack
+
+In this order, one commit per topic:
+
+1. **Pomi build configuration** (stays in the fork):
+   - `OrchardCoreVersion` `4.0.0-pomi-mb.1` in `Directory.Packages.props` and in
+     `src/OrchardCore.Commerce.Web/OrchardCore.Commerce.Web.csproj`.
+   - `NuGet.config`: the `markbartha` source, mapped to `OrchardCore`, `OrchardCore.*` and the Orchard Core theme
+     packages. `OrchardCore.Translations.*` and `OrchardCore.Commerce.Translations` stay on nuget.org (the longer
+     pattern wins).
+   - `Lombiq.HelpfulLibraries.*` at `12.6.1-alpha.10.osoe-925`, the version the consuming host pins, so the packages
+     don't force it onto another one. The sample host uses `Lombiq.Tests.UI.*` `14.2.2-alpha.19.osoe-925`, the
+     build that depends on exactly that version. Only `test/OrchardCore.Commerce.Tests.UI` keeps upstream's
+     versions (HelpfulLibraries 13.1, Lombiq.Tests.UI 16), because its code is written for Lombiq.Tests.UI 16; it is
+     not part of the Pomi build and is not run. All of this is set through the `LombiqHelpfulLibrariesVersion` and
+     `LombiqTestsUIVersion` properties in `Directory.Packages.props`. Upstream's HelpfulLibraries 13.1 cannot be used
+     with Orchard Core 4 at all: its YesSql helpers fail at runtime (see commit 4).
+   - Refit: `Lombiq.HelpfulLibraries.Refit` 12.x brings `Refit.HttpClientFactory` 11.x, which fails at runtime next
+     to upstream's Refit 17 (`MissingMethodException` for `AddRefitClient` when the Exactly feature starts). So
+     `Refit.HttpClientFactory` is pinned to 17.0.0 and the Exactly module references
+     `Refit.HttpClientFactory.Reflection` (where `AddRefitClient` lives in Refit 17) directly; upstream gets both
+     through `Lombiq.HelpfulLibraries.Refit` 13.
+   - `Directory.Build.props`: `RunAnalyzersDuringBuild` on (the Lombiq analyzers run in every `dotnet build`) and
+     `Version` `4.0.1-pomi-mb.1`.
+   - `OrchardCore.Commerce.Pomi.slnf`: the `src` libraries and modules and `test/OrchardCore.Commerce.Tests`. The
+     sample host and the UI test projects are left out (the sample host is built and run on its own, see below).
+   - This file.
+2. **Orchard Core 4: `Permission` descriptions** (can go upstream once OCC targets Orchard Core 4): the obsolete
+   `Permission(string, string, bool)` constructor is replaced by the overload that takes a `LocalizationSource`,
+   declared with `LocalizationSource.Create<TPermissions>(...)` as Orchard Core 4 does.
+3. **Orchard Core 4: localization analyzers** (same): Orchard Core 4 ships analyzers that require constant localizer
+   keys (`OCLOC104`). The helpers that only forward keys are marked `[SkipLocalizationExtraction]`; the calls whose
+   keys come from data (currency and region names, the configurable cart header names) disable the rule locally,
+   with a comment saying where the keys come from.
+
+Generic fixes that should go upstream are made on their own branch cut from `upstream/main` and cherry-picked onto
+`pomi` after the stack.
+
+## Build and test
+
+```bash
+dotnet build OrchardCore.Commerce.Pomi.slnf -c Release -warnaserror
+dotnet test --project test/OrchardCore.Commerce.Tests/OrchardCore.Commerce.Tests.csproj -c Release
+```
+
+The sample host runs over HTTPS only (the antiforgery cookies are not sent over HTTP):
+
+```bash
+cd src/OrchardCore.Commerce.Web
+ASPNETCORE_ENVIRONMENT=Development dotnet run -c Release --no-launch-profile --urls https://localhost:5101
+```
+
+It sets itself up from `appsettings.Development.json` on the first start; delete `App_Data` to start again.
+
+## Rebase onto a newer upstream
+
+```bash
+git fetch upstream
+git switch main && git merge --ff-only upstream/main && git push origin main
+git switch pomi && git rebase upstream/main
+```
+
+Resolve conflicts commit by commit, then run the build and the tests above. Commit 1 usually conflicts only in
+`Directory.Packages.props` (upstream's Lombiq versions); keep upstream's new versions for the UI projects and the
+host's pinned version for the rest. If upstream starts targeting Orchard Core 4, commits 2 and 3 may become empty or
+conflict; drop what upstream already did. Then `git push --force-with-lease origin pomi`.
+
+## Publish a package set
+
+1. Raise `Version` in `Directory.Build.props` to the next `4.0.1-pomi-mb.N` (and `OrchardCoreVersion` if the
+   Orchard Core build changed) and commit.
+2. Build and test as above.
+3. Pack into the folder feed, then tag and push:
+
+   ```bash
+   dotnet pack OrchardCore.Commerce.Pomi.slnf -c Release -o ~/.local/share/nuget-local/occ-pomi
+   git tag v4.0.1-pomi-mb.N
+   git push origin pomi v4.0.1-pomi-mb.N
+   ```
+
+   A version that was packed once is never repacked with different content: consumers cache it in
+   `~/.nuget/packages`. To publish to `nuget.markbartha.com` instead, push the same `.nupkg` files with
+   `dotnet nuget push <file> -s https://nuget.markbartha.com/v3/index.json -k <key>`.
+
+A consuming solution maps `OrchardCore.Commerce` and `OrchardCore.Commerce.*` to the folder feed (or to the
+markbartha feed) in its `NuGet.config`; those patterns are longer than `OrchardCore.*`, so they win.
